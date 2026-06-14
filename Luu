@@ -1,0 +1,2562 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulado AMT - Operador</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f4f4;
+    margin:20px;
+}
+.container{
+    max-width:1000px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+}
+.question{
+    margin-bottom:30px;
+    border:1px solid #ddd;
+    padding:15px;
+    border-radius:8px;
+}
+.option{
+    display:block;
+    margin:8px 0;
+    padding:8px;
+    border:1px solid #ccc;
+    border-radius:5px;
+    cursor:pointer;
+}
+.correct{
+    background:#c8f7c5;
+}
+.wrong{
+    background:#f7c5c5;
+}
+.feedback{
+    margin-top:10px;
+    padding:10px;
+    display:none;
+    border-radius:5px;
+}
+.progress{
+    width:100%;
+    height:25px;
+    background:#ddd;
+    border-radius:20px;
+    overflow:hidden;
+    margin-bottom:20px;
+}
+.progress-bar{
+    height:100%;
+    width:0%;
+    background:#28a745;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>SIMULADO AMT - NÍVEL OPERADOR</h1>
+
+<div class="progress">
+<div class="progress-bar" id="bar"></div>
+</div>
+
+<p>Acertos: <span id="score">0</span></p>
+
+<div id="quiz"></div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+q:"1) Segundo as regras de segurança, qual deve ser sua atitude inicial ao receber uma arma de fogo?",
+options:[
+"Considerá-la descarregada até prova em contrário",
+"Perguntar ao proprietário se está descarregada",
+"Tratá-la como carregada até realizar inspeção",
+"Acionar o gatilho para confirmar"
+],
+answer:2,
+comment:"Toda arma deve ser tratada como carregada até que você mesmo realize a inspeção de segurança."
+},
+
+{
+q:"2) Qual procedimento é EXPRESSAMENTE proibido durante uma inspeção de segurança?",
+options:[
+"Verificar a câmara",
+"Verificar o carregador",
+"Inspecionar pela boca do cano",
+"Inspecionar obstruções"
+],
+answer:2,
+comment:"Jamais se deve inspecionar uma arma pela boca do cano."
+},
+
+{
+q:"3) O carregador que acomoda cartuchos em fila única é denominado:",
+options:[
+"Bifilar",
+"Monofilar",
+"Duplo",
+"Linear"
+],
+answer:1,
+comment:"Fila única = monofilar. Fila dupla = bifilar."
+},
+
+{
+q:"4) Qual peça tem a função de atingir a espoleta?",
+options:[
+"Gatilho",
+"Extrator",
+"Percussor",
+"Ejetor"
+],
+answer:2,
+comment:"O percussor impacta a espoleta e inicia a deflagração."
+},
+
+{
+q:"5) O que é o alcance útil?",
+options:[
+"Maior distância possível",
+"Distância de voo balístico",
+"Distância na qual o projétil mantém precisão adequada",
+"Distância de ricochete"
+],
+answer:2,
+comment:"Alcance útil é a distância na qual é possível atingir o alvo com precisão."
+},
+
+{
+q:"6) Qual componente contém a mistura iniciadora sensível ao impacto?",
+options:[
+"Estojo",
+"Projétil",
+"Espoleta",
+"Camisa"
+],
+answer:2,
+comment:"A espoleta gera a chama inicial que provoca a queima do propelente."
+},
+
+{
+q:"7) Qual tipo de projétil apresenta cavidade frontal destinada à expansão?",
+options:[
+"Ogival",
+"Ponta plana",
+"Ponta oca",
+"Pontiagudo"
+],
+answer:2,
+comment:"A ponta oca expande ao atingir meios hidrossólidos."
+},
+
+{
+q:"8) Qual parte do cano possui a função de alojar a munição?",
+options:[
+"Alma",
+"Boca do cano",
+"Coroa",
+"Câmara"
+],
+answer:3,
+comment:"A câmara aloja o cartucho antes do disparo."
+},
+
+{
+q:"9) Qual ramo da balística estuda os fenômenos ocorridos dentro da arma?",
+options:[
+"Terminal",
+"Interna",
+"Externa",
+"Forense"
+],
+answer:1,
+comment:"A balística interna vai da percussão até a saída do projétil."
+},
+
+{
+q:"10) Uma arma semiautomática realiza automaticamente:",
+options:[
+"Todas as operações, inclusive disparo",
+"Extração, ejeção, alimentação e carregamento; o disparo depende do gatilho",
+"Nenhuma operação",
+"Apenas a ejeção"
+],
+answer:1,
+comment:"Em arma semiautomática cada disparo exige novo acionamento do gatilho."
+},
+
+{
+q:"11) O calibre é definido como:",
+options:[
+"Comprimento total do cartucho",
+"Diâmetro externo do estojo",
+"Medida do diâmetro interno do cano",
+"Comprimento da alma"
+],
+answer:2,
+comment:"O calibre corresponde à medida do diâmetro interno do cano, sendo normalmente medido entre os fundos do raiamento."
+},
+
+{
+q:"12) O conjunto de raias recebe o nome de:",
+options:[
+"Alma",
+"Câmara",
+"Raiamento",
+"Coroa"
+],
+answer:2,
+comment:"Raiamento é o conjunto das raias existentes no interior do cano."
+},
+
+{
+q:"13) Qual componente une mecanicamente todos os elementos do cartucho?",
+options:[
+"Espoleta",
+"Projétil",
+"Estojo",
+"Culote"
+],
+answer:2,
+comment:"O estojo mantém unidos projétil, espoleta e carga propelente."
+},
+
+{
+q:"14) O projétil pontiagudo possui como característica principal:",
+options:[
+"Maior expansão",
+"Maior fragmentação",
+"Maior capacidade de perfuração",
+"Menor estabilidade"
+],
+answer:2,
+comment:"Projéteis pontiagudos apresentam elevado poder de perfuração e melhor coeficiente balístico."
+},
+
+{
+q:"15) O principal objetivo das raias é:",
+options:[
+"Diminuir o recuo",
+"Aumentar a pressão",
+"Produzir rotação no projétil",
+"Resfriar o cano"
+],
+answer:2,
+comment:"As raias impõem movimento de rotação ao projétil, estabilizando sua trajetória."
+},
+
+{
+q:"16) O fenômeno que ocorre imediatamente após a percussão é:",
+options:[
+"Extração",
+"Queima da carga propelente",
+"Ejeção",
+"Travamento"
+],
+answer:1,
+comment:"A percussão provoca a ignição da espoleta e a consequente queima da carga propelente."
+},
+
+{
+q:"17) O que é a alma do cano?",
+options:[
+"Parte externa",
+"Face interna do cano",
+"Câmara",
+"Coroa"
+],
+answer:1,
+comment:"A alma corresponde à superfície interna do cano."
+},
+
+{
+q:"18) O choque existe principalmente em:",
+options:[
+"Fuzis",
+"Pistolas",
+"Armas de alma lisa",
+"Revólveres"
+],
+answer:2,
+comment:"O choque é uma constrição existente na boca de armas de alma lisa."
+},
+
+{
+q:"19) A balística externa estuda:",
+options:[
+"A fabricação das armas",
+"O deslocamento do projétil após sair do cano",
+"A lesão causada pelo projétil",
+"A combustão da pólvora"
+],
+answer:1,
+comment:"A balística externa acompanha o voo do projétil até o alvo."
+},
+
+{
+q:"20) A maior velocidade do projétil normalmente ocorre:",
+options:[
+"Na metade da trajetória",
+"No impacto",
+"Na boca do cano",
+"Após 100 metros"
+],
+answer:2,
+comment:"Após deixar o cano, o projétil começa imediatamente a perder velocidade."
+},
+
+{
+q:"21) O vento influencia principalmente:",
+options:[
+"A horizontalidade dos impactos",
+"A ignição da espoleta",
+"O funcionamento do carregador",
+"A resistência do cano"
+],
+answer:0,
+comment:"O vento desloca o ponto de impacto lateralmente."
+},
+
+{
+q:"22) Em balística terminal, a cavidade permanente resulta:",
+options:[
+"Da onda de choque",
+"Da ruptura direta provocada pelo projétil",
+"Do vento lateral",
+"Da rotação do cano"
+],
+answer:1,
+comment:"A cavidade permanente corresponde ao tecido efetivamente destruído pelo projétil."
+},
+
+{
+q:"23) Uma arma automática efetua:",
+options:[
+"Um disparo por acionamento",
+"Dois disparos por acionamento",
+"Disparos contínuos enquanto o gatilho estiver pressionado",
+"Apenas rajadas de três tiros"
+],
+answer:2,
+comment:"A arma automática continua disparando enquanto houver munição e o gatilho permanecer acionado."
+},
+
+{
+q:"24) Qual sistema exige nova ação manual após cada disparo?",
+options:[
+"Automático",
+"Semiautomático",
+"Repetição",
+"Híbrido"
+],
+answer:2,
+comment:"Armas de repetição dependem de ação física do operador para novo disparo."
+},
+
+{
+q:"25) O sistema pump action é um tipo de:",
+options:[
+"Repetição por bombeamento",
+"Ação simples",
+"Semiautomático",
+"Automático"
+],
+answer:0,
+comment:"Pump action utiliza movimento manual de bombeamento para ciclar o mecanismo."
+},
+
+{
+q:"26) A linha imaginária que vai do olho do atirador até a massa de mira, passando pela alça de mira, denomina-se:",
+options:[
+"Linha de tiro",
+"Linha de mira",
+"Linha de impacto",
+"Linha balística"
+],
+answer:1,
+comment:"É a definição clássica de linha de mira."
+},
+
+{
+q:"27) O cartucho de manejo possui:",
+options:[
+"Projétil explosivo",
+"Propelente reduzido",
+"Espoleta inerte e ausência de propelente",
+"Traçador"
+],
+answer:2,
+comment:"O cartucho de manejo é completamente inerte."
+},
+
+{
+q:"28) Qual munição NÃO possui projétil?",
+options:[
+"Comum",
+"Perfurante",
+"Festim",
+"Traçante"
+],
+answer:2,
+comment:"O cartucho de festim é utilizado para simulações e salvas."
+},
+
+{
+q:"29) O passo do raiamento representa:",
+options:[
+"Quantidade de raias",
+"Distância necessária para uma volta completa do projétil",
+"Espessura do cano",
+"Comprimento da câmara"
+],
+answer:1,
+comment:"Exemplo: passo 1:7 significa uma volta completa em 7 polegadas."
+},
+
+{
+q:"30) A coroa do cano possui a função principal de:",
+options:[
+"Armazenar gases",
+"Proteger o raiamento na boca do cano",
+"Reduzir o peso da arma",
+"Aumentar o calibre"
+],
+answer:1,
+comment:"A coroa preserva a uniformidade da saída dos gases e protege o raiamento."
+},
+
+{
+q:"31) Durante a inspeção de segurança, qual componente deve ser removido primeiro em uma pistola com carregador destacável?",
+options:[
+"A munição da câmara",
+"O ferrolho",
+"O carregador",
+"A mola recuperadora"
+],
+answer:2,
+comment:"A primeira etapa é remover a fonte de alimentação da arma: o carregador."
+},
+
+{
+q:"32) Ao receber uma arma de outro operador, a atitude correta é:",
+options:[
+"Confiar na inspeção realizada",
+"Recebê-la apontada para cima",
+"Realizar nova inspeção de segurança",
+"Guardar imediatamente no coldre"
+],
+answer:2,
+comment:"Toda inspeção deve ser feita pelo próprio operador, independentemente de quem entregou a arma."
+},
+
+{
+q:"33) A regra de nunca apontar a arma para algo que não se deseja atingir está relacionada ao conceito de:",
+options:[
+"Controle de gatilho",
+"Consciência situacional",
+"Direção segura",
+"Empunhadura"
+],
+answer:2,
+comment:"Direção segura é um dos pilares fundamentais da segurança no manejo."
+},
+
+{
+q:"34) O dedo deve permanecer fora do gatilho:",
+options:[
+"Somente durante deslocamentos",
+"Até que exista decisão de efetuar o disparo",
+"Até sacar a arma",
+"Até visualizar o alvo"
+],
+answer:1,
+comment:"O dedo só entra no gatilho quando existe decisão consciente de disparar."
+},
+
+{
+q:"35) Ao ocorrer uma falha de disparo, a primeira atitude segura é:",
+options:[
+"Apontar para o solo e abrir imediatamente",
+"Manter a arma apontada para direção segura",
+"Olhar pela boca do cano",
+"Pressionar novamente o gatilho repetidas vezes"
+],
+answer:1,
+comment:"Sempre manter direção segura até identificar o tipo de pane."
+},
+
+{
+q:"36) Qual situação representa maior risco de disparo acidental?",
+options:[
+"Arma descarregada e aberta",
+"Arma em direção segura",
+"Manipulação com dedo no gatilho sem intenção de disparar",
+"Inspeção visual da câmara"
+],
+answer:2,
+comment:"Grande parte dos disparos acidentais envolve contato indevido com o gatilho."
+},
+
+{
+q:"37) O alvo e tudo que está atrás dele devem ser conhecidos porque:",
+options:[
+"O projétil pode ultrapassar o alvo",
+"Melhora a pontaria",
+"Facilita o saque",
+"Evita panes"
+],
+answer:0,
+comment:"O projétil pode transfixar ou errar o alvo e atingir terceiros."
+},
+
+{
+q:"38) Em ambiente de treinamento, a arma deve ser considerada:",
+options:[
+"Descarregada",
+"Carregada apenas no estande",
+"Carregada apenas após ordem",
+"Sempre carregada até prova em contrário"
+],
+answer:3,
+comment:"Essa mentalidade reduz drasticamente acidentes."
+},
+
+{
+q:"39) Qual comportamento viola diretamente uma regra universal de segurança?",
+options:[
+"Inspecionar a câmara",
+"Manter dedo fora do gatilho",
+"Apontar para colega durante conversa",
+"Conferir carregador"
+],
+answer:2,
+comment:"Jamais se aponta uma arma para qualquer pessoa."
+},
+
+{
+q:"40) Após remover o carregador, ainda é necessário verificar a câmara porque:",
+options:[
+"Pode existir cartucho alimentado",
+"Melhora a precisão",
+"Evita desgaste",
+"Reduz o recuo"
+],
+answer:0,
+comment:"Muitos acidentes ocorrem porque havia munição na câmara mesmo sem carregador."
+},
+
+{
+q:"41) A inspeção visual deve ser complementada por:",
+options:[
+"Disparo de teste",
+"Inspeção tátil",
+"Desmontagem total",
+"Engatilhamento"
+],
+answer:1,
+comment:"Sempre que possível, realizar inspeção visual e tátil."
+},
+
+{
+q:"42) Em deslocamento com arma, a direção segura deve ser mantida:",
+options:[
+"Somente em locais fechados",
+"Somente no estande",
+"Sempre",
+"Somente quando carregada"
+],
+answer:2,
+comment:"Direção segura é permanente."
+},
+
+{
+q:"43) Qual das alternativas representa comportamento profissional?",
+options:[
+"Confiar na experiência",
+"Assumir que a arma está descarregada",
+"Aplicar as regras de segurança em todas as situações",
+"Flexibilizar procedimentos"
+],
+answer:2,
+comment:"A disciplina operacional elimina a dependência da sorte."
+},
+
+{
+q:"44) Uma arma deixada sem supervisão deve:",
+options:[
+"Ficar pronta para uso",
+"Ficar carregada",
+"Ser protegida contra acesso não autorizado",
+"Ficar com carregador inserido"
+],
+answer:2,
+comment:"Controle de acesso é requisito básico de segurança."
+},
+
+{
+q:"45) O principal objetivo das regras de segurança é:",
+options:[
+"Aumentar precisão",
+"Reduzir desgaste",
+"Evitar acidentes",
+"Melhorar velocidade"
+],
+answer:2,
+comment:"Todo o sistema de segurança existe para prevenir acidentes e lesões."
+},
+
+{
+q:"46) Durante uma instrução coletiva, o operador deve considerar as demais pessoas como:",
+options:[
+"Observadores",
+"Potenciais áreas de risco",
+"Auxiliares",
+"Instrutores"
+],
+answer:1,
+comment:"A consciência do ambiente é fundamental para segurança coletiva."
+},
+
+{
+q:"47) Uma arma apontada para direção segura e sem dedo no gatilho reduz:",
+options:[
+"A velocidade do disparo",
+"O alcance útil",
+"As consequências de erro humano",
+"A precisão"
+],
+answer:2,
+comment:"As regras criam camadas de proteção contra falhas humanas."
+},
+
+{
+q:"48) A segurança depende principalmente de:",
+options:[
+"Equipamento moderno",
+"Instruções escritas",
+"Comportamento do operador",
+"Tipo de munição"
+],
+answer:2,
+comment:"O fator humano é o elemento decisivo na prevenção de acidentes."
+},
+
+{
+q:"49) A confiança excessiva em procedimentos passados geralmente produz:",
+options:[
+"Melhor desempenho",
+"Redução de risco",
+"Complacência operacional",
+"Maior precisão"
+],
+answer:2,
+comment:"A complacência é inimiga da segurança."
+},
+
+{
+q:"50) O operador mais seguro é aquele que:",
+options:[
+"Nunca erra",
+"Tem mais tempo de serviço",
+"Segue rigorosamente os procedimentos",
+"Possui melhor armamento"
+],
+answer:2,
+comment:"Segurança é resultado de disciplina e padronização, não de experiência isolada."
+},
+
+{
+q:"51) Qual componente da pistola PT-92 tem a função principal de alojar o percussor e realizar o carregamento da munição?",
+options:[
+"Armação",
+"Carregador",
+"Ferrolho",
+"Cão"
+],
+answer:2,
+comment:"O ferrolho abriga diversos componentes do sistema de disparo e realiza o ciclo de alimentação, extração e ejeção."
+},
+
+{
+q:"52) O carregador é classificado como:",
+options:[
+"Componente acessório",
+"Dispositivo de alimentação",
+"Dispositivo de pontaria",
+"Dispositivo de segurança"
+],
+answer:1,
+comment:"O carregador tem a função de armazenar e alimentar cartuchos para a arma."
+},
+
+{
+q:"53) Durante o disparo, qual peça atinge diretamente a espoleta?",
+options:[
+"Cão",
+"Percussor",
+"Gatilho",
+"Extrator"
+],
+answer:1,
+comment:"O percussor é quem efetivamente impacta a espoleta."
+},
+
+{
+q:"54) A função do extrator é:",
+options:[
+"Expulsar o estojo da arma",
+"Retirar o estojo da câmara",
+"Alimentar o cartucho",
+"Engatilhar o cão"
+],
+answer:1,
+comment:"O extrator remove o estojo da câmara; a ejeção é feita posteriormente pelo ejetor."
+},
+
+{
+q:"55) O ejetor atua:",
+options:[
+"Antes da extração",
+"Após a extração",
+"Antes da alimentação",
+"Durante a percussão"
+],
+answer:1,
+comment:"Após o extrator remover o estojo, o ejetor o lança para fora da arma."
+},
+
+{
+q:"56) Quando o último cartucho é disparado, normalmente o ferrolho permanece:",
+options:[
+"Fechado",
+"Travado à retaguarda",
+"Parcialmente aberto",
+"Desmontado"
+],
+answer:1,
+comment:"O retém do ferrolho mantém o ferrolho aberto após o último disparo."
+},
+
+{
+q:"57) O retém do ferrolho serve para:",
+options:[
+"Fixar o carregador",
+"Travar o cão",
+"Manter o ferrolho aberto",
+"Acionar o percussor"
+],
+answer:2,
+comment:"Permite inspeção e agiliza a recarga."
+},
+
+{
+q:"58) Durante a desmontagem de primeiro escalão, qual é um princípio fundamental?",
+options:[
+"Uso de ferramentas pesadas",
+"Forçar componentes",
+"Seguir sequência prevista pelo fabricante",
+"Desmontar integralmente o mecanismo"
+],
+answer:2,
+comment:"A desmontagem de operador deve seguir exatamente a sequência prevista."
+},
+
+{
+q:"59) Uma pane de alimentação normalmente está relacionada a:",
+options:[
+"Falha de mira",
+"Problema no carregador ou alimentação",
+"Problema no alvo",
+"Erro de empunhadura apenas"
+],
+answer:1,
+comment:"Grande parte das panes de alimentação envolve carregador ou munição."
+},
+
+{
+q:"60) O cão da PT-92 possui a função de:",
+options:[
+"Extrair o estojo",
+"Golpear o percussor",
+"Alimentar munição",
+"Acionar o ejetor"
+],
+answer:1,
+comment:"O cão transmite energia ao percussor."
+},
+
+{
+q:"61) Em ação simples, o gatilho:",
+options:[
+"Arma e dispara",
+"Apenas dispara",
+"Extrai o estojo",
+"Alimenta a munição"
+],
+answer:1,
+comment:"Na ação simples, o mecanismo já está armado."
+},
+
+{
+q:"62) Em dupla ação, o gatilho:",
+options:[
+"Somente libera o cão",
+"Não atua no mecanismo",
+"Arma e libera o sistema de disparo",
+"Aciona o carregador"
+],
+answer:2,
+comment:"O gatilho executa duas funções."
+},
+
+{
+q:"63) O carregador bifilar caracteriza-se por:",
+options:[
+"Uma coluna de munições",
+"Duas colunas de munições",
+"Ausência de mola",
+"Alimentação manual"
+],
+answer:1,
+comment:"Os cartuchos ficam dispostos em duas colunas."
+},
+
+{
+q:"64) O principal benefício do carregador bifilar é:",
+options:[
+"Redução do peso",
+"Maior capacidade",
+"Maior precisão",
+"Menor recuo"
+],
+answer:1,
+comment:"Permite armazenar mais munições."
+},
+
+{
+q:"65) Qual peça impulsiona os cartuchos para cima dentro do carregador?",
+options:[
+"Percussor",
+"Mola do carregador",
+"Extrator",
+"Ejetor"
+],
+answer:1,
+comment:"A mola exerce pressão constante sobre o transportador."
+},
+
+{
+q:"66) O ciclo de funcionamento inicia-se com:",
+options:[
+"Ejeção",
+"Percussão",
+"Extração",
+"Travamento"
+],
+answer:1,
+comment:"O disparo começa com a percussão da espoleta."
+},
+
+{
+q:"67) Após a queima do propelente ocorre:",
+options:[
+"Alimentação",
+"Expansão dos gases",
+"Extração",
+"Travamento"
+],
+answer:1,
+comment:"Os gases impulsionam o projétil pelo cano."
+},
+
+{
+q:"68) A energia necessária para ciclar a PT-92 provém principalmente:",
+options:[
+"Da força do operador",
+"Da energia produzida pelo disparo",
+"Da mola do carregador",
+"Da gravidade"
+],
+answer:1,
+comment:"A arma utiliza a energia do disparo para completar o ciclo."
+},
+
+{
+q:"69) Uma falha de percussão pode ocorrer quando:",
+options:[
+"A espoleta não é iniciada",
+"O alvo se move",
+"O carregador está cheio",
+"O ferrolho está aberto"
+],
+answer:0,
+comment:"A espoleta pode estar defeituosa ou ter recebido impacto insuficiente."
+},
+
+{
+q:"70) O operador deve considerar uma falha de disparo como:",
+options:[
+"Situação sem risco",
+"Situação potencialmente perigosa",
+"Falha apenas mecânica",
+"Falha sem necessidade de atenção"
+],
+answer:1,
+comment:"Pode existir ignição retardada (hangfire)."
+},
+
+{
+q:"71) O ferrolho movimenta-se para trás devido:",
+options:[
+"À ação do vento",
+"À energia do disparo",
+"À ação do carregador",
+"À gravidade"
+],
+answer:1,
+comment:"O recuo aciona o mecanismo."
+},
+
+{
+q:"72) Durante a alimentação, o cartucho é conduzido:",
+options:[
+"Do carregador para a câmara",
+"Da câmara para o carregador",
+"Do cano para o carregador",
+"Da culatra para a espoleta"
+],
+answer:0,
+comment:"Essa é a definição da etapa de alimentação."
+},
+
+{
+q:"73) Uma arma sem carregador removido deve ser considerada:",
+options:[
+"Segura",
+"Descarregada",
+"Alimentada potencialmente",
+"Desmontada"
+],
+answer:2,
+comment:"Ainda pode haver cartucho na câmara."
+},
+
+{
+q:"74) O travamento adequado do ferrolho garante:",
+options:[
+"Segurança e funcionamento correto",
+"Maior alcance",
+"Menor peso",
+"Maior capacidade"
+],
+answer:0,
+comment:"Evita abertura prematura durante o disparo."
+},
+
+{
+q:"75) Qual componente é responsável por armazenar a energia que retornará o ferrolho à frente?",
+options:[
+"Mola recuperadora",
+"Mola do carregador",
+"Percussor",
+"Cão"
+],
+answer:0,
+comment:"A mola recuperadora fecha o ciclo."
+},
+
+{
+q:"76) O retorno do ferrolho à frente promove:",
+options:[
+"Nova alimentação",
+"Nova ejeção",
+"Nova percussão",
+"Novo saque"
+],
+answer:0,
+comment:"O ferrolho coleta um novo cartucho."
+},
+
+{
+q:"77) O operador nunca deve corrigir uma pane:",
+options:[
+"Em direção segura",
+"Seguindo procedimentos",
+"Apontando para pessoas",
+"Após identificar o problema"
+],
+answer:2,
+comment:"Direção segura permanece obrigatória."
+},
+
+{
+q:"78) Durante uma recarga, a atenção principal deve permanecer:",
+options:[
+"No carregador vazio",
+"Na arma e no ambiente",
+"No coldre",
+"No estojo"
+],
+answer:1,
+comment:"Consciência situacional nunca deve ser perdida."
+},
+
+{
+q:"79) Uma inspeção após montagem busca verificar:",
+options:[
+"Funcionamento correto",
+"Precisão do tiro",
+"Velocidade do projétil",
+"Calibre"
+],
+answer:0,
+comment:"Confirma que a arma foi montada adequadamente."
+},
+
+{
+q:"80) A desmontagem de operador tem como finalidade principal:",
+options:[
+"Modificar a arma",
+"Limpeza e manutenção básica",
+"Trocar peças internas",
+"Alterar o calibre"
+],
+answer:1,
+comment:"É uma manutenção de primeiro escalão."
+},
+
+{
+q:"81) Qual componente do cartucho é responsável por iniciar a queima da carga propelente?",
+options:[
+"Projétil",
+"Estojo",
+"Espoleta",
+"Culote"
+],
+answer:2,
+comment:"A espoleta contém a mistura iniciadora sensível ao impacto."
+},
+
+{
+q:"82) O culote corresponde:",
+options:[
+"À ponta do projétil",
+"À porção traseira do cartucho",
+"À carga propelente",
+"À boca do estojo"
+],
+answer:1,
+comment:"No culote encontram-se a espoleta e a canaleta de extração."
+},
+
+{
+q:"83) O estojo tem como função principal:",
+options:[
+"Produzir a chama inicial",
+"Unir mecanicamente os componentes do cartucho",
+"Estabilizar o projétil em voo",
+"Produzir rotação"
+],
+answer:1,
+comment:"O estojo reúne projétil, espoleta e propelente em uma única unidade."
+},
+
+{
+q:"84) O projétil de ponta oca tende a:",
+options:[
+"Expandir ao atingir meios hidrossólidos",
+"Perfurar blindagens melhor",
+"Não sofrer deformação",
+"Possuir menor transferência de energia"
+],
+answer:0,
+comment:"A cavidade frontal favorece expansão e transferência de energia."
+},
+
+{
+q:"85) O projétil normalmente utilizado em munições de fuzil devido ao melhor coeficiente balístico é:",
+options:[
+"Ponta oca",
+"Pontiagudo",
+"Ponta plana",
+"Canto vivo"
+],
+answer:1,
+comment:"Projéteis pontiagudos apresentam menor arrasto aerodinâmico."
+},
+
+{
+q:"86) O sistema Boxer e Berdan referem-se aos tipos de:",
+options:[
+"Projéteis",
+"Raiamento",
+"Eventos do estojo",
+"Carregadores"
+],
+answer:2,
+comment:"São os principais sistemas de eventos por onde a chama alcança o propelente."
+},
+
+{
+q:"87) A munição de manejo caracteriza-se por:",
+options:[
+"Ser letal",
+"Não possuir espoleta ativa nem propelente",
+"Possuir carga reduzida",
+"Ser traçante"
+],
+answer:1,
+comment:"É utilizada para treinamento e procedimentos."
+},
+
+{
+q:"88) O cartucho de festim possui:",
+options:[
+"Projétil perfurante",
+"Projétil expansivo",
+"Projétil traçante",
+"Ausência de projétil"
+],
+answer:3,
+comment:"É destinado a simulações, salvas e sinalizações."
+},
+
+{
+q:"89) A ponta normalmente preta identifica munição:",
+options:[
+"Incendiária",
+"Traçante",
+"Perfurante",
+"Comum"
+],
+answer:2,
+comment:"A cor preta costuma identificar projéteis perfurantes."
+},
+
+{
+q:"90) A ponta normalmente vermelha identifica munição:",
+options:[
+"Traçante",
+"Incendiária",
+"Comum",
+"Perfurante"
+],
+answer:0,
+comment:"O traçante permite visualização parcial da trajetória."
+},
+
+{
+q:"91) A ponta normalmente azul identifica munição:",
+options:[
+"Perfurante",
+"Traçante",
+"Incendiária",
+"Manejo"
+],
+answer:2,
+comment:"A munição incendiária contém substâncias capazes de iniciar combustão."
+},
+
+{
+q:"92) A balística interna termina quando:",
+options:[
+"O projétil atinge o alvo",
+"O projétil sai da boca do cano",
+"A espoleta é percutida",
+"O estojo é ejetado"
+],
+answer:1,
+comment:"A saída do projétil da boca do cano marca o fim da balística interna."
+},
+
+{
+q:"93) A trajetória do projétil após sair da arma é estudada pela:",
+options:[
+"Balística terminal",
+"Balística interna",
+"Balística externa",
+"Balística forense"
+],
+answer:2,
+comment:"A balística externa estuda todo o voo do projétil."
+},
+
+{
+q:"94) A estabilidade giroscópica do projétil é produzida principalmente:",
+options:[
+"Pela gravidade",
+"Pela expansão dos gases",
+"Pelo raiamento",
+"Pela temperatura"
+],
+answer:2,
+comment:"A rotação imposta pelas raias estabiliza o voo."
+},
+
+{
+q:"95) Qual fator influencia diretamente a resistência do ar ao projétil?",
+options:[
+"Temperatura",
+"Umidade",
+"Altitude",
+"Todos os anteriores"
+],
+answer:3,
+comment:"Todos esses fatores alteram a densidade do ar e o arrasto."
+},
+
+{
+q:"96) Em maiores altitudes, normalmente ocorre:",
+options:[
+"Maior resistência ao projétil",
+"Menor resistência ao projétil",
+"Maior gravidade",
+"Maior recuo"
+],
+answer:1,
+comment:"O ar mais rarefeito reduz o arrasto."
+},
+
+{
+q:"97) O vento exerce maior influência na precisão quando atua:",
+options:[
+"Próximo ao alvo",
+"Na boca do cano",
+"Na metade da trajetória apenas",
+"Somente em tiros longos"
+],
+answer:1,
+comment:"O material destaca que o vento próximo à boca interfere mais na precisão."
+},
+
+{
+q:"98) O movimento de giro do projétil sobre seu próprio eixo denomina-se:",
+options:[
+"Nutação",
+"Recessão",
+"Rotação",
+"Capotamento"
+],
+answer:2,
+comment:"É o movimento básico produzido pelo raiamento."
+},
+
+{
+q:"99) O impacto de alta velocidade pode produzir:",
+options:[
+"Apenas cavidade permanente",
+"Choque hidrostático importante",
+"Ausência de cavidade temporária",
+"Apenas deformação do projétil"
+],
+answer:1,
+comment:"Projéteis acima de aproximadamente 2000 pés/s geram cavidades temporárias significativas."
+},
+
+{
+q:"100) O aumento da área de contato do projétil com os tecidos pode ocorrer por:",
+options:[
+"Expansão",
+"Fragmentação",
+"Capotamento",
+"Todas as anteriores"
+],
+answer:3,
+comment:"São os três principais mecanismos de transferência ampliada de energia."
+},
+
+{
+q:"101) Uma arma de tiro unitário caracteriza-se por:",
+options:[
+"Possuir carregador removível",
+"Necessitar carregamento manual pela boca do cano após cada disparo e não possuir local para armazenamento de munição",
+"Ser obrigatoriamente automática",
+"Possuir alimentação por fita"
+],
+answer:1,
+comment:"Armas de tiro unitário não possuem sistema de armazenamento de munição ou carregador."
+},
+
+{
+q:"102) Qual das armas abaixo enquadra-se na classificação de repetição?",
+options:[
+"Pistola semiautomática",
+"Metralhadora",
+"Revólver",
+"Submetralhadora"
+],
+answer:2,
+comment:"O revólver é considerado arma de repetição porque cada disparo exige movimentação mecânica do sistema."
+},
+
+{
+q:"103) O sistema bolt action corresponde à repetição:",
+options:[
+"Por alavanca",
+"Por bombeamento",
+"Por ferrolho",
+"Mecânica rotativa"
+],
+answer:2,
+comment:"Bolt action é o tradicional sistema por ferrolho."
+},
+
+{
+q:"104) O sistema pump action caracteriza-se por:",
+options:[
+"Movimento rotativo do tambor",
+"Movimento manual geralmente paralelo ao cano",
+"Aproveitamento dos gases",
+"Funcionamento automático"
+],
+answer:1,
+comment:"Pump action exige movimento manual de bombeamento."
+},
+
+{
+q:"105) Uma arma semiautomática exige:",
+options:[
+"Um acionamento do gatilho para vários disparos",
+"Novo acionamento do gatilho a cada disparo",
+"Movimento manual do ferrolho após cada disparo",
+"Movimento manual do cano"
+],
+answer:1,
+comment:"A arma realiza o ciclo automaticamente, mas exige novo acionamento do gatilho."
+},
+
+{
+q:"106) Arma automática é aquela que:",
+options:[
+"Executa apenas alimentação automática",
+"Executa todas as operações continuamente enquanto o gatilho estiver pressionado",
+"Necessita engatilhamento manual constante",
+"Possui apenas fogo semiautomático"
+],
+answer:1,
+comment:"Enquanto houver munição e o gatilho permanecer acionado, a arma continua disparando."
+},
+
+{
+q:"107) Quanto ao emprego, uma metralhadora é normalmente classificada como:",
+options:[
+"Individual",
+"Portátil",
+"Coletiva",
+"De porte"
+],
+answer:2,
+comment:"Seu transporte e operação normalmente envolvem mais de um operador."
+},
+
+{
+q:"108) Quanto ao sistema de carregamento, a maioria das pistolas modernas é:",
+options:[
+"Antecarga",
+"Retrocarga",
+"Mista",
+"Frontal"
+],
+answer:1,
+comment:"O carregamento ocorre pela parte posterior do cano."
+},
+
+{
+q:"109) Na retrocarga automática direta:",
+options:[
+"Os gases atuam diretamente no ferrolho",
+"Não há aproveitamento dos gases",
+"O operador fornece toda energia",
+"O cano realiza recuo longo obrigatório"
+],
+answer:0,
+comment:"O sistema utiliza diretamente os gases provenientes da queima."
+},
+
+{
+q:"110) Na retrocarga automática indireta:",
+options:[
+"Os gases atuam diretamente sobre a espoleta",
+"Os gases movimentam um sistema mecânico intermediário",
+"Não existe ferrolho",
+"Não existe extração"
+],
+answer:1,
+comment:"Há transmissão indireta da energia por componentes mecânicos."
+},
+
+{
+q:"111) O sistema por curto recuo do cano caracteriza-se por:",
+options:[
+"Movimentação conjunta inicial do cano e ferrolho",
+"Ausência de movimento do cano",
+"Movimento apenas do carregador",
+"Funcionamento exclusivamente manual"
+],
+answer:0,
+comment:"O cano e o ferrolho recuam juntos por curta distância."
+},
+{
+q:"112) Quanto à ação, uma arma em que o gatilho apenas libera o mecanismo previamente armado é:",
+options:[
+"Dupla ação",
+"Ação híbrida",
+"Ação simples",
+"Automática"
+],
+answer:2,
+comment:"Na ação simples, o mecanismo já foi previamente armado."
+},
+
+{
+q:"113) Em uma arma de dupla ação:",
+options:[
+"O gatilho pode armar e disparar",
+"Apenas dispara",
+"Apenas alimenta",
+"Apenas destrava"
+],
+answer:0,
+comment:"O gatilho executa duas funções."
+},
+
+{
+q:"114) A ação híbrida caracteriza-se por:",
+options:[
+"Mecanismo completamente armado",
+"Mecanismo semi-tensionado",
+"Ausência de mola",
+"Funcionamento manual"
+],
+answer:1,
+comment:"O gatilho finaliza parte da armação antes da liberação."
+},
+
+{
+q:"115) Quanto à portabilidade, um fuzil é normalmente classificado como:",
+options:[
+"De porte",
+"Portátil",
+"Coletivo",
+"De bolso"
+],
+answer:1,
+comment:"Pode ser transportado por uma pessoa, mas não em coldre."
+},
+
+{
+q:"116) Quanto à portabilidade, um revólver é classificado como:",
+options:[
+"Portátil",
+"Coletivo",
+"De porte",
+"Pesado"
+],
+answer:2,
+comment:"Pode ser conduzido em coldre e utilizado eficientemente com uma mão."
+},
+
+{
+q:"117) A câmara do cano é reforçada porque:",
+options:[
+"Recebe maior atrito do ar",
+"Suporta as pressões da deflagração",
+"Protege as miras",
+"Evita corrosão"
+],
+answer:1,
+comment:"É o local onde ocorre a queima do propelente."
+},
+
+{
+q:"118) Os cheios correspondem:",
+options:[
+"Aos sulcos helicoidais",
+"Aos espaços entre duas raias",
+"À câmara",
+"À boca do cano"
+],
+answer:1,
+comment:"São as partes elevadas entre as raias."
+},
+
+{
+q:"119) As raias têm formato geralmente:",
+options:[
+"Retangular",
+"Helicoidal",
+"Plano",
+"Circular"
+],
+answer:1,
+comment:"O formato helicoidal gera rotação no projétil."
+},
+
+{
+q:"120) O calibre real é medido:",
+options:[
+"Entre os fundos do raiamento",
+"Entre os cheios",
+"Na boca do estojo",
+"No projétil apenas"
+],
+answer:1,
+comment:"Pegadinha clássica: calibre real é medido entre os cheios."
+},
+
+{
+q:"121) O calibre nominal:",
+options:[
+"Sempre coincide com o real",
+"Nunca é definido pelo fabricante",
+"É uma designação comercial ou técnica",
+"É medido apenas em polegadas"
+],
+answer:2,
+comment:"Nem sempre possui relação exata com o calibre real."
+},
+
+{
+q:"122) O cano influencia diretamente:",
+options:[
+"Apenas o peso",
+"Apenas a estética",
+"Precisão e velocidade",
+"Capacidade do carregador"
+],
+answer:2,
+comment:"O cano influencia significativamente o desempenho balístico."
+},
+
+{
+q:"123) Um cano excessivamente longo nem sempre gera:",
+options:[
+"Maior peso",
+"Maior comprimento",
+"Maior velocidade",
+"Maior linha de mira"
+],
+answer:2,
+comment:"Tudo depende do aproveitamento dos gases pela munição."
+},
+
+{
+q:"124) Segundo o material, um cano curto pode apresentar:",
+options:[
+"Maior vibração",
+"Menor precisão intrínseca",
+"Maior precisão intrínseca",
+"Ausência de vibração"
+],
+answer:2,
+comment:"Devido à menor amplitude vibracional na boca do cano."
+},
+
+{
+q:"125) A coroa protege principalmente:",
+options:[
+"A câmara",
+"O carregador",
+"O raiamento",
+"A espoleta"
+],
+answer:2,
+comment:"Danos à coroa podem prejudicar a estabilidade do projétil."
+},
+
+{
+q:"126) A linha de visada vai:",
+options:[
+"Da alça até a massa de mira",
+"Do olho ao alvo através dos aparelhos de pontaria",
+"Da câmara à boca do cano",
+"Do carregador ao cano"
+],
+answer:1,
+comment:"Linha de visada envolve o alvo."
+},
+
+{
+q:"127) O projétil inicia sua desaceleração:",
+options:[
+"Antes de sair do cano",
+"Logo após sair do cano",
+"Após 100 metros",
+"No impacto"
+],
+answer:1,
+comment:"A maior velocidade ocorre na boca do cano."
+},
+
+{
+q:"128) A nutação corresponde a:",
+options:[
+"Movimento de rotação pura",
+"Oscilação periódica em torno do centro de gravidade",
+"Queda vertical",
+"Fragmentação"
+],
+answer:1,
+comment:"É um dos movimentos observados durante o voo."
+},
+
+{
+q:"129) A recessão está associada:",
+options:[
+"Ao efeito giroscópico",
+"À fragmentação",
+"À cavidade permanente",
+"À expansão"
+],
+answer:0,
+comment:"Relaciona-se ao comportamento do eixo de rotação."
+},
+
+{
+q:"130) Em provas de operador, o tema mais frequentemente associado à prevenção de acidentes é:",
+options:[
+"Velocidade do projétil",
+"Segurança no manejo",
+"Comprimento do cano",
+"Coeficiente balístico"
+],
+answer:1,
+comment:"A segurança operacional costuma ser o assunto mais cobrado e mais importante."
+},
+
+{
+q:"131) Um operador remove o carregador da pistola e imediatamente conclui que a arma está descarregada. O erro cometido foi:",
+options:[
+"Não conferir o calibre",
+"Não verificar a câmara",
+"Não verificar o cão",
+"Não verificar a massa de mira"
+],
+answer:1,
+comment:"A retirada do carregador não garante ausência de cartucho na câmara."
+},
+
+{
+q:"132) Uma arma semiautomática alimenta um novo cartucho após o disparo porque:",
+options:[
+"O operador movimenta o ferrolho",
+"A energia do disparo realiza a ciclagem",
+"A mola do carregador empurra diretamente o ferrolho",
+"O percussor faz o carregamento"
+],
+answer:1,
+comment:"A energia do disparo é utilizada para completar o ciclo de funcionamento."
+},
+
+{
+q:"133) O principal objetivo do raiamento é:",
+options:[
+"Aumentar o ruído",
+"Reduzir o recuo",
+"Estabilizar o projétil",
+"Facilitar a limpeza"
+],
+answer:2,
+comment:"A rotação estabiliza o projétil durante o voo."
+},
+
+{
+q:"134) O ciclo de funcionamento ocorre corretamente quando existe:",
+options:[
+"Sincronismo mecânico entre os componentes",
+"Somente boa munição",
+"Somente boa empunhadura",
+"Somente bom cano"
+],
+answer:0,
+comment:"O funcionamento depende da integração de vários sistemas."
+},
+
+{
+q:"135) Uma falha de extração significa que:",
+options:[
+"O cartucho não entrou na câmara",
+"O estojo não foi retirado da câmara",
+"O projétil não saiu do cano",
+"A espoleta não funcionou"
+],
+answer:1,
+comment:"A extração refere-se à retirada do estojo após o disparo."
+},
+
+{
+q:"136) Qual componente normalmente sofre maior aquecimento durante séries prolongadas de disparos?",
+options:[
+"Carregador",
+"Cano",
+"Alça de mira",
+"Empunhadura"
+],
+answer:1,
+comment:"O cano recebe diretamente os efeitos da combustão."
+},
+
+{
+q:"137) O termo 'alimentação' corresponde à etapa em que:",
+options:[
+"O cartucho é levado à câmara",
+"O projétil sai do cano",
+"O estojo é ejetado",
+"O cão é armado"
+],
+answer:0,
+comment:"É a introdução do cartucho na câmara."
+},
+
+{
+q:"138) O principal efeito da expansão dos gases é:",
+options:[
+"Impulsionar o projétil",
+"Acionar a mira",
+"Reduzir o recuo",
+"Resfriar a arma"
+],
+answer:0,
+comment:"A energia dos gases impulsiona o projétil através do cano."
+},
+
+{
+q:"139) A estabilidade giroscópica depende principalmente:",
+options:[
+"Da cor do projétil",
+"Da rotação produzida pelo raiamento",
+"Do peso do carregador",
+"Da empunhadura"
+],
+answer:1,
+comment:"A rotação mantém o projétil estável durante o voo."
+},
+
+{
+q:"140) Em segurança operacional, o conceito mais perigoso é:",
+options:[
+"Excesso de zelo",
+"Complacência",
+"Inspeção visual",
+"Padronização"
+],
+answer:1,
+comment:"A confiança excessiva frequentemente antecede acidentes."
+},
+
+{
+q:"141) Uma arma automática diferencia-se da semiautomática porque:",
+options:[
+"Possui carregador maior",
+"Dispara continuamente com um único acionamento do gatilho",
+"Não possui ferrolho",
+"Não possui percussor"
+],
+answer:1,
+comment:"Essa é a principal característica das armas automáticas."
+},
+
+{
+q:"142) O alcance útil representa:",
+options:[
+"A distância máxima física",
+"A distância de voo total",
+"A distância de emprego eficaz",
+"A distância de ricochete"
+],
+answer:2,
+comment:"Refere-se ao alcance com precisão e efeito adequados."
+},
+
+{
+q:"143) O projétil começa a perder velocidade:",
+options:[
+"Na câmara",
+"Após deixar a boca do cano",
+"Somente após 50 m",
+"Após atingir o alvo"
+],
+answer:1,
+comment:"A resistência do ar inicia imediatamente a desaceleração."
+},
+
+{
+q:"144) A inspeção tátil complementa a visual porque:",
+options:[
+"Melhora a pontaria",
+"Permite confirmar fisicamente ausência de munição",
+"Reduz o recuo",
+"Aumenta a velocidade de saque"
+],
+answer:1,
+comment:"É uma camada adicional de segurança."
+},
+
+{
+q:"145) O movimento helicoidal das raias existe para:",
+options:[
+"Produzir rotação",
+"Reduzir peso",
+"Aumentar calibre",
+"Reduzir pressão"
+],
+answer:0,
+comment:"Sem rotação adequada, a estabilidade do projétil seria prejudicada."
+},
+
+{
+q:"146) Uma pane de alimentação pode ocorrer por:",
+options:[
+"Carregador defeituoso",
+"Falha da mola",
+"Munição defeituosa",
+"Todas as anteriores"
+],
+answer:3,
+comment:"Vários fatores podem causar falhas de alimentação."
+},
+
+{
+q:"147) A energia cinética do projétil depende principalmente:",
+options:[
+"Massa e velocidade",
+"Cor e formato",
+"Tipo de espoleta apenas",
+"Quantidade de raias"
+],
+answer:0,
+comment:"A velocidade possui enorme influência na energia."
+},
+
+{
+q:"148) A cavidade temporária está associada:",
+options:[
+"À transferência rápida de energia",
+"À corrosão do cano",
+"À ejeção",
+"À alimentação"
+],
+answer:0,
+comment:"É causada pela deformação transitória dos tecidos."
+},
+
+{
+q:"149) O dedo deve entrar no gatilho:",
+options:[
+"Durante o saque",
+"Após identificar ameaça e decidir disparar",
+"Sempre que a arma estiver apontada para baixo",
+"Logo após carregar"
+],
+answer:1,
+comment:"Princípio fundamental de segurança."
+},
+
+{
+q:"150) O principal objetivo do treinamento repetitivo é:",
+options:[
+"Automatizar procedimentos seguros",
+"Reduzir peso da arma",
+"Aumentar calibre",
+"Diminuir velocidade"
+],
+answer:0,
+comment:"Procedimentos corretos precisam tornar-se reflexos."
+},
+
+{
+q:"151) O ferrolho tem participação direta em:",
+options:[
+"Alimentação, extração e ejeção",
+"Apenas pontaria",
+"Apenas segurança",
+"Apenas empunhadura"
+],
+answer:0,
+comment:"É um dos componentes centrais do ciclo."
+},
+
+{
+q:"152) Um projétil estabilizado adequadamente apresenta:",
+options:[
+"Trajetória mais previsível",
+"Maior ruído",
+"Menor velocidade inicial",
+"Maior aquecimento"
+],
+answer:0,
+comment:"A estabilidade melhora a precisão."
+},
+
+{
+q:"153) Quanto maior a velocidade inicial, em regra:",
+options:[
+"Maior potencial de energia",
+"Menor alcance",
+"Menor estabilidade",
+"Menor precisão obrigatoriamente"
+],
+answer:0,
+comment:"Energia cinética cresce fortemente com a velocidade."
+},
+
+{
+q:"154) A segurança depende principalmente:",
+options:[
+"Da tecnologia da arma",
+"Do comportamento humano",
+"Da marca da munição",
+"Do comprimento do cano"
+],
+answer:1,
+comment:"O operador é o principal elemento de segurança."
+},
+
+{
+q:"155) Uma direção segura é aquela:",
+options:[
+"Que minimiza danos caso ocorra disparo involuntário",
+"Voltada para cima sempre",
+"Voltada para frente sempre",
+"Voltada para o alvo sempre"
+],
+answer:0,
+comment:"A definição depende do ambiente."
+},
+
+{
+q:"156) O operador deve aplicar as regras de segurança:",
+options:[
+"Somente em serviço",
+"Somente em treinamento",
+"Sempre",
+"Somente quando houver munição"
+],
+answer:2,
+comment:"As regras são universais."
+},
+
+{
+q:"157) O projétil recebe rotação devido à interação entre:",
+options:[
+"Raias e superfície do projétil",
+"Espoleta e estojo",
+"Cão e percussor",
+"Gatilho e ferrolho"
+],
+answer:0,
+comment:"Essa interação gera estabilidade giroscópica."
+},
+
+{
+q:"158) Uma arma considerada descarregada pode tornar-se perigosa porque:",
+options:[
+"Erros humanos acontecem",
+"Pode haver falha de inspeção",
+"As duas alternativas anteriores",
+"Nenhuma"
+],
+answer:2,
+comment:"Por isso toda arma deve ser tratada como carregada."
+},
+
+{
+q:"159) A inspeção de segurança deve ser realizada:",
+options:[
+"Rapidamente",
+"Sem atenção aos detalhes",
+"De forma padronizada e consciente",
+"Apenas pelo instrutor"
+],
+answer:2,
+comment:"Padronização reduz falhas."
+},
+
+{
+q:"160) O princípio que resume toda a filosofia de segurança é:",
+options:[
+"Confie na experiência",
+"Confie no equipamento",
+"Confie no procedimento",
+"Confie na sorte"
+],
+answer:2,
+comment:"Procedimentos padronizados são a principal barreira contra acidentes."
+},
+
+{
+q:"161) Durante uma inspeção, o operador remove o carregador, verifica visualmente a câmara e guarda a arma. Qual procedimento ainda aumentaria a segurança?",
+options:[
+"Efetuar disparo de teste",
+"Inspeção tátil da câmara",
+"Desmontagem completa",
+"Troca do carregador"
+],
+answer:1,
+comment:"A inspeção tátil complementa a visual e reduz a possibilidade de erro."
+},
+
+{
+q:"162) Em uma pistola semiautomática, a ausência de extração impedirá diretamente:",
+options:[
+"A alimentação correta do próximo cartucho",
+"A visada",
+"O acionamento do gatilho",
+"A empunhadura"
+],
+answer:0,
+comment:"O estojo permanecerá ocupando a câmara."
+},
+
+{
+q:"163) Um projétil instável tende a:",
+options:[
+"Melhorar a precisão",
+"Desviar mais da trajetória desejada",
+"Reduzir o recuo",
+"Aumentar a capacidade do carregador"
+],
+answer:1,
+comment:"A estabilidade é essencial para precisão."
+},
+
+{
+q:"164) A regra de manter o dedo fora do gatilho busca prevenir principalmente:",
+options:[
+"Pane de alimentação",
+"Disparos involuntários",
+"Falhas de extração",
+"Falhas de ejeção"
+],
+answer:1,
+comment:"É uma das regras universais de segurança."
+},
+
+{
+q:"165) A energia dos gases atua inicialmente sobre:",
+options:[
+"O alvo",
+"O projétil",
+"A alça de mira",
+"O carregador"
+],
+answer:1,
+comment:"Os gases impulsionam o projétil pelo cano."
+},
+
+{
+q:"166) O operador identifica um cartucho na câmara após remover o carregador. Isso demonstra que:",
+options:[
+"O carregador estava defeituoso",
+"A remoção do carregador não descarrega a arma",
+"A arma estava desmontada",
+"O ferrolho estava quebrado"
+],
+answer:1,
+comment:"Pegadinha clássica de segurança."
+},
+
+{
+q:"167) A principal função da câmara é:",
+options:[
+"Armazenar o carregador",
+"Alojar o cartucho para o disparo",
+"Produzir rotação",
+"Reduzir pressão"
+],
+answer:1,
+comment:"É onde ocorre a deflagração."
+},
+
+{
+q:"168) O conceito de direção segura varia conforme:",
+options:[
+"O ambiente",
+"O calibre",
+"O fabricante",
+"A cor da arma"
+],
+answer:0,
+comment:"A direção segura depende do contexto operacional."
+},
+
+{
+q:"169) A ejeção ocorre após:",
+options:[
+"A extração",
+"A alimentação",
+"A pontaria",
+"A empunhadura"
+],
+answer:0,
+comment:"Primeiro o estojo é extraído, depois ejetado."
+},
+
+{
+q:"170) Em uma arma de repetição por ferrolho, quem executa a ciclagem?",
+options:[
+"O operador",
+"Os gases",
+"A mola recuperadora",
+"O percussor"
+],
+answer:0,
+comment:"A ação é manual."
+},
+
+{
+q:"171) O alcance máximo não deve ser confundido com:",
+options:[
+"Alcance útil",
+"Calibre",
+"Câmara",
+"Alma"
+],
+answer:0,
+comment:"São conceitos distintos."
+},
+
+{
+q:"172) Uma munição defeituosa pode gerar:",
+options:[
+"Falha de ignição",
+"Falha de alimentação",
+"Falha de extração",
+"Todas as anteriores"
+],
+answer:3,
+comment:"Defeitos podem se manifestar de várias formas."
+},
+
+{
+q:"173) O treinamento seguro busca criar:",
+options:[
+"Reflexos corretos",
+"Apenas velocidade",
+"Apenas força",
+"Apenas resistência"
+],
+answer:0,
+comment:"Automatizar procedimentos seguros."
+},
+
+{
+q:"174) A perda de concentração durante o manejo aumenta:",
+options:[
+"O risco de acidente",
+"A precisão",
+"A velocidade do projétil",
+"A estabilidade"
+],
+answer:0,
+comment:"Segurança depende de atenção constante."
+},
+
+{
+q:"175) O ciclo de funcionamento termina quando:",
+options:[
+"A arma está pronta para novo disparo",
+"O projétil sai do cano",
+"O carregador é removido",
+"O cão é desmontado"
+],
+answer:0,
+comment:"A arma retorna à condição operacional."
+},
+
+{
+q:"176) O principal risco da complacência é:",
+options:[
+"Excesso de cautela",
+"Relaxamento dos procedimentos",
+"Melhora excessiva da confiança",
+"Aumento da precisão"
+],
+answer:1,
+comment:"A complacência leva à negligência."
+},
+
+{
+q:"177) O projétil recebe movimento rotacional:",
+options:[
+"Antes de entrar no cano",
+"Durante o percurso no cano",
+"Após atingir o alvo",
+"Durante a ejeção"
+],
+answer:1,
+comment:"As raias atuam enquanto o projétil percorre o cano."
+},
+
+{
+q:"178) Em segurança operacional, experiência sem disciplina resulta em:",
+options:[
+"Maior segurança garantida",
+"Maior risco potencial",
+"Maior precisão obrigatória",
+"Maior velocidade"
+],
+answer:1,
+comment:"Disciplina é indispensável."
+},
+
+{
+q:"179) A finalidade da inspeção de segurança é:",
+options:[
+"Confirmar condição da arma",
+"Aumentar velocidade",
+"Reduzir recuo",
+"Ajustar calibre"
+],
+answer:0,
+comment:"Objetivo principal é eliminar dúvidas sobre a condição da arma."
+},
+
+{
+q:"180) O carregador influencia diretamente:",
+options:[
+"A alimentação",
+"A visada",
+"A rotação do projétil",
+"O raiamento"
+],
+answer:0,
+comment:"É a fonte de alimentação da arma."
+},
+
+{
+q:"181) A combinação mais perigosa para acidentes é:",
+options:[
+"Falta de atenção e arma carregada",
+"Arma descarregada e inspeção",
+"Treinamento e disciplina",
+"Padronização e supervisão"
+],
+answer:0,
+comment:"Grande parte dos acidentes envolve falha humana."
+},
+
+{
+q:"182) O principal benefício da padronização é:",
+options:[
+"Redução de erros",
+"Aumento de peso",
+"Aumento de recuo",
+"Redução do calibre"
+],
+answer:0,
+comment:"Procedimentos padronizados tornam o comportamento previsível."
+},
+
+{
+q:"183) O projétil tende a seguir sua trajetória devido:",
+options:[
+"À inércia",
+"À espoleta",
+"À ejeção",
+"À alimentação"
+],
+answer:0,
+comment:"Princípio básico da física."
+},
+{
+q:"184) Uma arma deve ser considerada carregada:",
+options:[
+"Até que o operador confirme o contrário",
+"Somente em serviço",
+"Somente quando houver carregador",
+"Somente após disparo"
+],
+answer:0,
+comment:"Regra universal."
+},
+
+{
+q:"185) A falha humana mais comum em acidentes é:",
+options:[
+"Assumir que a arma está descarregada",
+"Inspecionar a câmara",
+"Treinar regularmente",
+"Seguir procedimentos"
+],
+answer:0,
+comment:"Erro clássico em investigações de acidentes."
+},
+
+{
+q:"186) O objetivo da empunhadura correta é:",
+options:[
+"Controle da arma",
+"Controle do alvo",
+"Controle da munição",
+"Controle do ferrolho apenas"
+],
+answer:0,
+comment:"A empunhadura influencia controle e precisão."
+},
+
+{
+q:"187) O disparo ocorre após:",
+options:[
+"A percussão iniciar a combustão",
+"A ejeção",
+"A alimentação",
+"A desmontagem"
+],
+answer:0,
+comment:"A combustão gera os gases necessários."
+},
+
+{
+q:"188) A consciência situacional envolve:",
+options:[
+"Conhecer ambiente e riscos",
+"Apenas mirar corretamente",
+"Apenas recarregar rápido",
+"Apenas identificar o alvo"
+],
+answer:0,
+comment:"É um conceito amplo de percepção operacional."
+},
+
+{
+q:"189) O operador seguro verifica:",
+options:[
+"A arma",
+"O ambiente",
+"O alvo",
+"Todos os anteriores"
+],
+answer:3,
+comment:"Segurança exige visão abrangente."
+},
+
+{
+q:"190) O principal elemento de segurança de uma arma é:",
+options:[
+"O operador",
+"O carregador",
+"O cano",
+"A espoleta"
+],
+answer:0,
+comment:"A arma não substitui comportamento seguro."
+},
+
+{
+q:"191) A balística terminal estuda:",
+options:[
+"Os efeitos do projétil no alvo",
+"O voo do projétil",
+"O interior da arma",
+"O carregador"
+],
+answer:0,
+comment:"É a fase final do fenômeno balístico."
+},
+
+{
+q:"192) O projétil transfere energia ao alvo principalmente por:",
+options:[
+"Impacto",
+"Cor",
+"Temperatura ambiente",
+"Comprimento do carregador"
+],
+answer:0,
+comment:"A energia cinética é convertida durante o impacto."
+},
+
+{
+q:"193) O operador deve interromper imediatamente o procedimento quando:",
+options:[
+"Existir dúvida sobre a condição da arma",
+"A arma estiver limpa",
+"O carregador estiver vazio",
+"O alvo estiver parado"
+],
+answer:0,
+comment:"Dúvida e arma de fogo não combinam."
+},
+
+{
+q:"194) Em uma pane, a prioridade é:",
+options:[
+"Segurança",
+"Velocidade",
+"Pontuação",
+"Tempo"
+],
+answer:0,
+comment:"Segurança sempre vem primeiro."
+},
+
+{
+q:"195) A inspeção de segurança deve ser:",
+options:[
+"Metódica",
+"Padronizada",
+"Consciente",
+"Todas as anteriores"
+],
+answer:3,
+comment:"As três características são indispensáveis."
+},
+
+{
+q:"196) O treinamento frequente reduz:",
+options:[
+"Erros operacionais",
+"Comprimento do cano",
+"Velocidade do projétil",
+"Capacidade do carregador"
+],
+answer:0,
+comment:"Treinamento reforça procedimentos corretos."
+},
+
+{
+q:"197) A segurança absoluta em armamento depende:",
+options:[
+"Da combinação de procedimentos corretos",
+"Do calibre",
+"Da marca da arma",
+"Da quantidade de munição"
+],
+answer:0,
+comment:"Não existe segurança baseada apenas em equipamento."
+},
+
+{
+q:"198) O comportamento mais profissional é:",
+options:[
+"Seguir procedimentos mesmo sob pressão",
+"Improvisar constantemente",
+"Confiar apenas na experiência",
+"Acelerar etapas"
+],
+answer:0,
+comment:"Profissionalismo exige disciplina."
+},
+
+{
+q:"199) O operador deve revisar procedimentos de segurança:",
+options:[
+"Somente no curso inicial",
+"Periodicamente",
+"Somente após acidentes",
+"Somente antes de provas"
+],
+answer:1,
+comment:"A revisão constante evita complacência."
+},
+
+{
+q:"200) Qual frase resume melhor a filosofia de segurança em armamento?",
+options:[
+"Armas não causam acidentes",
+"Experiência elimina riscos",
+"Todo procedimento de segurança existe porque alguém já se acidentou sem ele",
+"Segurança atrapalha a operação"
+],
+answer:2,
+comment:"A segurança é construída sobre lições aprendidas ao longo do tempo."
+}
+
+];
+
+let score = 0;
+let answered = 0;
+
+function renderQuiz(){
+
+const quiz = document.getElementById("quiz");
+
+questions.forEach((q,index)=>{
+
+const div = document.createElement("div");
+div.className="question";
+
+let html=`<h3>${q.q}</h3>`;
+
+q.options.forEach((opt,i)=>{
+
+html+=`
+<button class="option"
+onclick="checkAnswer(this,${index},${i})">
+${String.fromCharCode(65+i)}) ${opt}
+</button>`;
+});
+
+html+=`
+<div class="feedback" id="fb${index}"></div>
+`;
+
+div.innerHTML=html;
+quiz.appendChild(div);
+
+});
+
+}
+
+function checkAnswer(btn,qIndex,optIndex){
+
+const q=questions[qIndex];
+
+const feedback=document.getElementById("fb"+qIndex);
+
+if(feedback.style.display==="block") return;
+
+answered++;
+
+if(optIndex===q.answer){
+
+btn.classList.add("correct");
+score++;
+
+feedback.innerHTML=
+"<b>✅ Correto!</b><br><br>"+q.comment;
+
+}else{
+
+btn.classList.add("wrong");
+
+feedback.innerHTML=
+"<b>❌ Incorreto!</b><br><br>"+
+"Resposta correta: "+
+String.fromCharCode(65+q.answer)+
+"<br><br>"+q.comment;
+
+}
+
+feedback.style.display="block";
+
+document.getElementById("score").innerText=score;
+
+const percent=(answered/questions.length)*100;
+
+document.getElementById("bar").style.width=
+percent+"%";
+
+}
+
+renderQuiz();
+
+</script>
+
+</body>
+</html>	
